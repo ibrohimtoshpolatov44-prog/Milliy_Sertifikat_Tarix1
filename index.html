@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarix fanidan Milliy Sertifikat</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --glass: rgba(30, 41, 59, 0.85);
+            --accent: #38bdf8;
+            --success: #22c55e;
+            --danger: #ef4444;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            background-attachment: fixed;
+            color: #f8fafc;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 850px;
+            margin: 40px auto;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .center-text { text-align: center; }
+        h1 { font-family: 'Orbitron', sans-serif; color: var(--accent); text-transform: uppercase; letter-spacing: 2px; }
+        
+        .start-btn, .btn-action {
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            color: white;
+            padding: 16px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            display: inline-block;
+        }
+
+        .start-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--accent); }
+
+        .hidden { display: none; }
+
+        .timer-box {
+            position: sticky;
+            top: 20px;
+            z-index: 1000;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: var(--danger);
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--danger);
+            margin-bottom: 20px;
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--accent);
+        }
+
+        .option-label {
+            display: block;
+            background: rgba(255, 255, 255, 0.07);
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .option-label:hover { background: rgba(56, 189, 248, 0.2); }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            margin-top: 10px;
+            box-sizing: border-box;
+        }
+
+        footer { text-align: center; padding: 20px; font-size: 0.9rem; opacity: 0.8; }
+        .tg-link { color: var(--accent); text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container center-text" id="start-screen">
+    <h1>📚 Tarix fanidan<br>Milliy Sertifikat</h1>
+    <p>PDF bazasidagi barcha 45 ta savol jamlangan.</p>
+    <div style="margin: 30px 0;">
+        <p>⏱ Vaqt: <b>15 daqiqa</b></p>
+        <p>📋 Savollar: <b>45 ta</b></p>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">TESTNI BOSHLASH</button>
+</div>
+
+<div class="container hidden" id="quiz-screen">
+    <div class="timer-box" id="timer">15:00</div>
+    <form id="quizForm">
+        <div id="questions-container"></div>
+        <div class="center-text">
+            <button type="button" class="btn-action" style="background: #475569;" onclick="pauseTest()">⏸ Pauza</button>
+            <button type="submit" class="btn-action">✅ Yakunlash</button>
+        </div>
+    </form>
+</div>
+<script>
+const questionsData = [
+    { id: 1, type: 'radio', q: "Ulug'bekning Samarqand va Shohruxiyaga kirolmasdan Abdulatifga taslim bo'lishi qaysi tarixiy jarayon ortidan yuz berdi?", options: ["A) Nasaf yaqinidagi jangda mag'lub bo'lishi", "B) Sheroz yaqinidagi jangda mag'lub bo'lishi", "C) Damashq yaqinidagi jangda mag'lub bo'lishi", "D) Tarnob yaqinidagi jangda mag'lub bo'lishi"], correct: "D" },
+    { id: 2, type: 'radio', q: "Birinchi Puni urushining Rim uchun muhim ahamiyatga ega bo'lgan jihatini aniqlang.", options: ["A) Rimliklar Ispaniyaning kattagina qismini bosib oldilar", "B) Rimliklar Sitsiliyani bosib oldi", "C) Rim O'rta Yer dengizida hukmron davlatga aylandi", "D) Rimliklar Italiya sarhadlaridan ancha uzoqda bo'lgan hududlarga egalik qila boshladi"], correct: "D" },
+    { id: 3, type: 'text', q: "Yaponiyani mo'g'ullar Xitoy harbiy kemalari floti ko'magida bosib olishga uringan davrda Xitoyda qaysi sulola hukmronlik qilayotgan edi?", correct: "Yuan" },
+    { id: 4, type: 'radio', q: "Xronologik ketma-ketlikda joylashtiring: 1) Plexanov guruhi; 2) Germaniya SD partiyasi; 3) I Internatsional; 4) Leyboristlar.", options: ["A) 3, 2, 1, 4", "B) 1, 2, 3, 4", "C) 3, 1, 2, 4", "D) 2, 3, 4, 1"], correct: "A" },
+    { id: 5, type: 'text', q: "O'rta asrlarda yashagan, harbiy xizmatchi oilasida tug'ilgan, 160 dan ortiq asar yaratgan allomani toping.", correct: "Abu Nasr Forobiy" },
+    { id: 6, type: 'radio', q: "Mil.avv. 612-yilda Bobil va Midiya tomonidan poytaxti tor-mor etilgan davlat?", options: ["A) Urartu", "B) Ossuriya", "C) Finikiya", "D) Xet"], correct: "B" },
+    { id: 7, type: 'text', q: "Sarduri I qaysi davlat hukmdori bo'lgan?", correct: "Urartu" },
+    { id: 8, type: 'text', q: "Ulug'bek Shohruxiyada nima qurdirgan?", correct: "Kushk" },
+    { id: 9, type: 'text', q: "Misrda fir'avnlar piramidalar qurishdan voz kechib, qoyatoshlar orasiga dafn etila boshlagan davr?", correct: "Yangi podsholik" },
+    { id: 10, type: 'text', q: "Xiva xonligida xonlik tuzumi ag'darilgach, XXSR Nozirlar Sho'rosining birinchi raisi kim bo'lgan?", correct: "Polvonniyoz Yusupov" },
+    { id: 11, type: 'text', q: "Turkiston ASSR MIQ birinchi raisi?", correct: "Turar Risqulov" },
+    { id: 12, type: 'radio', q: "Afina va Sparta o'rtasidagi Peloponnes urushi qachon bo'lgan?", options: ["A) Mil.avv. 431-404", "B) Mil.avv. 490-449", "C) Mil.avv. 334-323"], correct: "A" },
+    { id: 13, type: 'text', q: "Lateran bitimi natijasida qaysi davlat tashkil topdi?", correct: "Vatikan" },
+    { id: 14, type: 'text', q: "Eron shohi Doro I qabriga bitilgan matnlar tili?", correct: "Qadimgi fors" },
+    { id: 15, type: 'text', q: "1868-yilgi bitim bilan Buxoro qaysi general-gubernatorlikka bo'ysundirildi?", correct: "Turkiston" },
+    { id: 16, type: 'text', q: "Tokugava sulolasi Yaponiyani nechanchi yilgacha boshqargan?", correct: "1867" },
+    { id: 17, type: 'text', q: "Amir Temur vafoti oldidan qaysi yurishga tayyorgarlik ko'rayotgan edi?", correct: "Xitoy" },
+    { id: 18, type: 'text', q: "1942-yil turkistonlik asirlar soni 180 mingligini yozgan tarixchi?", correct: "Boymirza Hayit" },
+    { id: 19, type: 'text', q: "S.S.R.I.da 'Qayta qurish' siyosati boshlangan yil?", correct: "1985" },
+    { id: 20, type: 'text', q: "Napoleon surgun qilingan va vafot etgan orol?", correct: "Muqaddas Yelena" },
+    { id: 21, type: 'radio', q: "G'arbiy Rim imperiyasi qachon qulagan?", options: ["A) 476-yil", "B) 395-yil", "C) 410-yil", "D) 1453-yil"], correct: "A" },
+    { id: 22, type: 'text', q: "Rossiyada krepostnoylik huquqi bekor qilingan yil?", correct: "1861" },
+    { id: 23, type: 'text', q: "Jaloliddin Manguberdi mo'g'ullarga qarshi kurashgan so'nggi daryo bo'yi?", correct: "Sind" },
+    { id: 24, type: 'text', q: "1917-yil 27-noyabrda nima e'lon qilindi?", correct: "Turkiston Muxtoriyati" },
+    { id: 25, type: 'text', q: "Bobur asos solgan sulola?", correct: "Boburiylar" },
+    { id: 26, type: 'text', q: "Qadimda 'Ikkinchi muallim' deb atalgan olim?", correct: "Abu Nasr Forobiy" },
+    { id: 27, type: 'text', q: "Kushon davlati asoschisi?", correct: "Kujula Kadfiz" },
+    { id: 28, type: 'text', q: "Toshkentda 'Xalq dorilfununi' ochilgan yil?", correct: "1918" },
+    { id: 29, type: 'text', q: "Kir II ga qarshi kurashgan massagetlar malikasi?", correct: "To'maris" },
+    { id: 30, type: 'text', q: "Amir Temur 'Tuzuklar'i necha qismdan iborat?", correct: "2" },
+    { id: 31, type: 'radio', q: "Ikkinchi jahon urushi qaysi davlatga hujum bilan boshlandi?", options: ["A) Polsha", "B) Chexoslovakiya", "C) SSSR", "D) Fransiya"], correct: "A" },
+    { id: 32, type: 'text', q: "Amir Temur necha yil hukmronlik qilgan?", correct: "35" },
+    { id: 33, type: 'text', q: "AQSH mustaqillik deklaratsiyasi yili?", correct: "1776" },
+    { id: 34, type: 'text', q: "Vatikan davlati qachon tashkil topdi?", correct: "1929" },
+    { id: 35, type: 'text', q: "Shohruxiya hozirgi qaysi viloyatda?", correct: "Toshkent" },
+    { id: 36, type: 'text', q: "Buxoro amirligi tugatilgan yil?", correct: "1920" },
+    { id: 37, type: 'text', q: "Turkiston general-gubernatorligi tashkil topgan yil?", correct: "1867" },
+    { id: 38, type: 'text', q: "Ibn Sinoning tibbiyotga oid asari?", correct: "Tib qonunlari" },
+    { id: 39, type: 'text', q: "Al-Xorazmiy qaysi fan asoschisi?", correct: "Algebra" },
+    { id: 40, type: 'text', q: "Lateran bitimi qayerda imzolangan?", correct: "Rim" },
+    { id: 41, type: 'text', q: "BMT qachon tuzilgan?", correct: "1945" },
+    { id: 42, type: 'text', q: "2008-yil Gruziyaga bostirib kirgan davlat?", correct: "Rossiya" },
+    { id: 43, type: 'text', q: "Rio Olimpiadasida eng ko'p medal keltirgan sport turi?", correct: "Boks" },
+    { id: 44, type: 'text', q: "Rio Olimpiadasida rekord qo'ygan og'ir atletikachi?", correct: "Ruslan Nuriddinov" },
+    { id: 45, type: 'text', q: "G.V. Plexanov asos solgan guruh nomi?", correct: "Mehnatni ozod qilish" }
+];
+    let timeLeft = 900;
+    let timerId;
+    let paused = false;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        renderQuestions();
+        startTimer();
+    }
+
+    function startTimer() {
+        timerId = setInterval(() => {
+            if (!paused) {
+                timeLeft--;
+                let m = Math.floor(timeLeft / 60);
+                let s = timeLeft % 60;
+                document.getElementById('timer').innerText = `${m}:${s < 10 ? '0' + s : s}`;
+                if (timeLeft <= 0) finishQuiz();
+            }
+        }, 1000);
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        questionsData.forEach((item, index) => {
+            let html = `<div class="question-card"><b>${index + 1}. ${item.q}</b>`;
+            if (item.type === 'radio') {
+                item.options.forEach(opt => {
+                    let val = opt.charAt(0);
+                    html += `<label class="option-label"><input type="radio" name="q${item.id}" value="${val}"> ${opt}</label>`;
+                });
+            } else {
+                html += `<input type="text" name="q${item.id}" placeholder="Javobingizni kiriting...">`;
+            }
+            html += `</div>`;
+            container.innerHTML += html;
+        });
+    }
+
+    function pauseTest() {
+        paused = !paused;
+        alert(paused ? "Test vaqtincha to'xtatildi." : "Test davom etadi.");
+    }
+
+    document.getElementById('quizForm').onsubmit = function(e) {
+        e.preventDefault();
+        finishQuiz();
+    };
+
+    function finishQuiz() {
+        clearInterval(timerId);
+        let correct = 0;
+        questionsData.forEach(item => {
+            let el = document.getElementsByName(`q${item.id}`);
+            let userVal = "";
+            if (item.type === 'radio') {
+                for (let rb of el) if (rb.checked) userVal = rb.value;
+            } else {
+                userVal = el[0].value.trim();
+            }
+
+            if (userVal.toLowerCase().includes(item.correct.toLowerCase())) correct++;
+        });
+
+        showResults(correct);
+    }
+
+    function showResults(correct) {
+        document.getElementById('quiz-screen').innerHTML = `
+            <div class="center-text">
+                <h1>📊 Natijangiz</h1>
+                <p style="font-size: 1.5rem;">${correct} / ${questionsData.length} to'g'ri</p>
+                <div style="max-width: 300px; margin: 0 auto;">
+                    <canvas id="resultChart"></canvas>
+                </div>
+                <button class="start-btn" style="margin-top: 20px;" onclick="location.reload()">Qayta topshirish</button>
+            </div>
+        `;
+        
+        new Chart(document.getElementById('resultChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['To\'g\'ri', 'Xato'],
+                datasets: [{
+                    data: [correct, questionsData.length - correct],
+                    backgroundColor: ['#22c55e', '#ef4444']
+                }]
+            }
+        });
+    }
+</script>
+
+<footer>
+    <p>Muallif: <b>Ibrohim Toshpoʻlatov</b> | Yaratishda: <b>Google Gemini</b></p>
+    <a href="https://t.me/Tarixchilar_1IDUM" class="tg-link">🌐 Telegram: @Tarixchilar_1IDUM</a>
+</footer>
+
+</body>
+</html>
